@@ -1,4 +1,4 @@
-from genericpath import isfile
+# from genericpath import isfile
 from functions.decorators import exceptions_to_string
 import os
 from config import *

@@ -7,12 +7,11 @@ def exceptions_to_string(predicate=None,formatter=None):
             try:
                 return func(*args, **kwargs)
             except Exception as e:
-                if predicate is not None or not predicate(e):
+                if predicate is not None and not predicate(e):
                     raise e
                 if formatter is None:
                     return f"Error: {e}"
                 return formatter(e)
-            
         return wrapper
     return decorate
 
