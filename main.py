@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from google import genai
 import sys
 from google.genai import types
+import config
 
 def main():
     
@@ -18,7 +19,11 @@ def main():
     messages = [
         types.Content(role="user",parts=[types.Part(text=user_prompt)] ),
     ]
-    content = client.models.generate_content(model="gemini-2.0-flash-001",contents=messages)
+    content = client.models.generate_content(
+        model="gemini-2.0-flash-001",
+        contents=messages,
+        config=types.GenerateContentConfig(system_instruction=config.SYSTEM_PROMPT)
+        )
     print(content.text)
     
     if not "--verbose" in sys.argv:
