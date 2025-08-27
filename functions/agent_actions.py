@@ -1,3 +1,4 @@
+from token import STRING
 from functions.decorators import exceptions_to_string, composer
 import os
 from config import *
@@ -15,6 +16,20 @@ def get_file_content(working_directory, file_path):
         return f'Error: File not found or is not a regular file: "{file_path}"'
     with open(path,"r") as f:
         return f.read(MAX_CHARS)
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Gets the content of a specified file, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file path to get content from, relative to the working directory.",
+            ),
+        },
+    ),
+)
 
 # Get file info
 @exceptions_to_string()
@@ -76,6 +91,30 @@ def run_python_file(working_directory, file_path, args=[]):
     text = "\n".join(details)
     return text
 
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="runs a specified python file, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file path to the python file to run, relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                description="The arguments that gets passed to the python script",
+                items= types.Schema(
+                    format="arg",
+                    title="arg",
+                    type=types.Type.STRING,
+                    description="An argument to be passed to the script"
+                )
+            ),
+        },
+    ),
+)
+
 # Write file
 @exceptions_to_string()
 def write_file(working_directory, file_path, content):
@@ -91,10 +130,30 @@ def write_file(working_directory, file_path, content):
 
     return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
 
-# available functions
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="Wrutes the content to a specified file, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file path to write to, relative to the working directory.",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="The content that gets written to the specified file.",
+            ),
+        },
+    ),
+)
 
+# available functions
 available_functions = types.Tool(
     function_declarations=[
         schema_get_files_info,
+        schema_get_file_content,
+        schema_run_python_file,
+        schema_write_file,
     ]
 )
