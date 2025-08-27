@@ -1,0 +1,100 @@
+from functions.decorators import exceptions_to_string, composer
+import os
+from config import *
+import subprocess
+from google.genai import types
+
+# Get file content 
+@exceptions_to_string()
+def get_file_content(working_directory, file_path):
+    abs_working = os.path.abspath(working_directory)
+    path = os.path.abspath(os.path.join(abs_working, file_path))
+    if not path.startswith(abs_working):
+        return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
+    if not os.path.isfile(path):
+        return f'Error: File not found or is not a regular file: "{file_path}"'
+    with open(path,"r") as f:
+        return f.read(MAX_CHARS)
+
+# Get file info
+@exceptions_to_string()
+def get_files_info(working_directory, directory="."):
+    abs_working = os.path.abspath(working_directory)
+    path = os.path.abspath(os.path.join(abs_working, directory))
+    if not path.startswith(abs_working):
+        return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+    
+    if not os.path.isdir(path):
+        return f'Error: "{directory}" is not a directory'
+    
+    content = os.listdir(path)
+    texts = map(composer(
+        lambda e: (e,os.path.join(path,e)),
+        lambda e, p: f"- {e}: file_size={os.path.getsize(p)} bytes, is_dir={os.path.isdir(p)}"
+        ), content)
+    text = "\n".join(texts)
+    return text
+
+schema_get_files_info = types.FunctionDeclaration(
+    name="get_files_info",
+    description="Lists files in the specified directory along with their sizes, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "directory": types.Schema(
+                type=types.Type.STRING,
+                description="The directory to list files from, relative to the working directory. If not provided, lists files in the working directory itself.",
+            ),
+        },
+    ),
+)
+
+# Run python file
+@exceptions_to_string(formatter=lambda e: f"Error: executing Python file: {e}")
+def run_python_file(working_directory, file_path, args=[]):
+    abs_working = os.path.abspath(working_directory)
+    path = os.path.abspath(os.path.join(abs_working, file_path))
+    if not path.startswith(abs_working):
+        return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
+    if not os.path.exists(path):
+        return f'Error: File "{file_path}" not found.'
+    if not (os.path.isfile(path) and path.endswith(".py")):
+        return f'Error: "{file_path}" is not a Python file.'
+    
+    process = subprocess.run(args=["uv","run",path] + args,timeout=30,capture_output=True)
+    out = process.stdout
+    err = process.stderr
+
+    if out == "" and err == "":
+        return  "No output produced."
+    details = [
+        f"STDOUT:{out}",
+        f"STDERR:{err}"
+    ]
+    if process.returncode != 0:
+        details.append(f"Process exited with code {process.returncode}")
+    text = "\n".join(details)
+    return text
+
+# Write file
+@exceptions_to_string()
+def write_file(working_directory, file_path, content):
+    abs_working = os.path.abspath(working_directory)
+    path = os.path.abspath(os.path.join(abs_working, file_path))
+    if not path.startswith(abs_working):
+        return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
+    dir_path = os.path.dirname(path)
+    if not os.path.exists(dir_path):
+        os.makedirs(dir_path)
+    with open(path, "w") as f:
+        f.write(content)
+
+    return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
+
+# available functions
+
+available_functions = types.Tool(
+    function_declarations=[
+        schema_get_files_info,
+    ]
+)

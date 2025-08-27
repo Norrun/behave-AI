@@ -4,7 +4,8 @@ from google import genai
 import sys
 from google.genai import types
 import config
-import functions.get_files_info as get_file_info
+from functions import agent_actions
+
 def main():
     
     if len(sys.argv)<= 1:
@@ -22,7 +23,7 @@ def main():
     content = client.models.generate_content(
         model="gemini-2.0-flash-001",
         contents=messages,
-        config=types.GenerateContentConfig(tools=[get_file_info.available_functions],system_instruction=config.SYSTEM_PROMPT)
+        config=types.GenerateContentConfig(tools=[agent_actions.available_functions],system_instruction=config.SYSTEM_PROMPT)
         )
     print(content.text)
     if len(content.function_calls) > 0:
