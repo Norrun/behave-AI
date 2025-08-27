@@ -4,7 +4,7 @@ from google import genai
 import sys
 from google.genai import types
 import config
-
+import functions.get_files_info as get_file_info
 def main():
     
     if len(sys.argv)<= 1:
@@ -22,10 +22,12 @@ def main():
     content = client.models.generate_content(
         model="gemini-2.0-flash-001",
         contents=messages,
-        config=types.GenerateContentConfig(system_instruction=config.SYSTEM_PROMPT)
+        config=types.GenerateContentConfig(tools=[get_file_info.available_functions],system_instruction=config.SYSTEM_PROMPT)
         )
     print(content.text)
-    
+    if len(content.function_calls) > 0:
+        for function_call_part in content.function_calls:
+            print(f"Calling function: {function_call_part.name}({function_call_part.args})")
     if not "--verbose" in sys.argv:
         return
     print(f"User prompt: {user_prompt}")
