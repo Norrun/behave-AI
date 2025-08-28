@@ -21,7 +21,7 @@ def composer(*ops):
     def adder(opa, opb):
         def wrapper(*args ):
             a = opa(*args)
-            if isinstance(a, list):
+            if isinstance(a, (list, tuple, range, set)):
                 return opb(*a)
             return opb(a)
         return wrapper

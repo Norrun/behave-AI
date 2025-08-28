@@ -1,4 +1,5 @@
 import os
+from pyexpat import ExpatError
 from dotenv import load_dotenv
 from google import genai
 import sys
@@ -26,10 +27,16 @@ def main():
         config=types.GenerateContentConfig(tools=[agent_actions.available_functions],system_instruction=config.SYSTEM_PROMPT)
         )
     print(content.text)
-    if len(content.function_calls) > 0:
+    is_verbose =  "--verbose" in sys.argv
+    if  content.function_calls is not None:
         for function_call_part in content.function_calls:
-            print(f"Calling function: {function_call_part.name}({function_call_part.args})")
-    if not "--verbose" in sys.argv:
+            result = agent_actions.call_function(function_call_part=function_call_part, verbose=is_verbose)
+            if not ( len(result.parts) > 0 and result.parts[0].function_response.response is not None):
+                raise RuntimeError(f"{function_call_part.name} returned invalid value")
+            if is_verbose:
+                print(f"-> {result.parts[0].function_response.response}")
+            #print(f"Calling function: {function_call_part.name}({function_call_part.args})")
+    if not is_verbose:
         return
     print(f"User prompt: {user_prompt}")
     metadata = content.usage_metadata
