@@ -44,7 +44,7 @@ def get_files_info(working_directory, directory="."):
     
     content = os.listdir(path)
     texts = map(composer(
-        lambda e: (e,os.path.join(path,e)),
+        lambda e: [e, os.path.join(path,e)],
         lambda e, p: f"- {e}: file_size={os.path.getsize(p)} bytes, is_dir={os.path.isdir(p)}"
         ), content)
     text = "\n".join(texts)
@@ -148,7 +148,7 @@ schema_write_file = types.FunctionDeclaration(
     ),
 )
 
-# available functions
+# adding available functions
 available_functions = types.Tool(
     function_declarations=[
         schema_get_files_info,

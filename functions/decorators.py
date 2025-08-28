@@ -1,4 +1,4 @@
- 
+import functools
 
 
 def exceptions_to_string(predicate=None,formatter=None):
@@ -15,12 +15,20 @@ def exceptions_to_string(predicate=None,formatter=None):
         return wrapper
     return decorate
 
-def composer(modifyer, operation):
-    def wrapper(*args, **kwargs):
-        modifyed = modifyer(*args, **kwargs)
-        if isinstance(modifyed, tuple):
-            args1 = list(modifyed)
-            return operation(*args1)
-        return  operation(modifyed)
-    return wrapper      
+   
+
+def composer(*ops):
+    def adder(opa, opb):
+        def wrapper(*args ):
+            a = opa(*args)
+            if isinstance(a, list):
+                return opb(*a)
+            return opb(a)
+        return wrapper
+    if len(ops) == 1:
+        return ops[0]
+    return adder(ops[0],composer(*ops[1:]))
+        
+
+
                 
