@@ -1,5 +1,0 @@
-
-def cascading_bool(return_on, *args):
-    for arg in args:
-        if return_on == arg:
-            return arg
