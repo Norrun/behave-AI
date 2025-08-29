@@ -21,8 +21,10 @@ def composer(*ops):
     def adder(opa, opb):
         def wrapper(*args ):
             a = opa(*args)
-            if isinstance(a, (list, tuple, range, set)):
+            if isinstance(a, (list, tuple, range)):
                 return opb(*a)
+            elif isinstance(a, dict):
+                return opb(**a)
             return opb(a)
         return wrapper
     if len(ops) == 1:
