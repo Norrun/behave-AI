@@ -1,7 +1,8 @@
 import functools
 
 
-def exceptions_to_string(predicate=None,formatter=None):
+
+def exception_to_string(predicate=None,formatter=None):
     def decorate(func):
         def wrapper(*args, **kwargs):
             try:
@@ -14,6 +15,28 @@ def exceptions_to_string(predicate=None,formatter=None):
                 return formatter(e)
         return wrapper
     return decorate
+
+def exceptions_to_string(*ops):
+    def decorate(func):
+        def wrapper(*args, ** kwargs):
+            try:
+                return func(*args, **kwargs)
+            except Exception as e:
+                if len(ops) > 0:
+                    for arg in args:
+                        predicate, formatter = arg
+                        if predicate is not None and not predicate(e):
+                            continue
+                        if formatter is not None:
+                            return formatter(e)
+                    raise e
+                return str(e)
+        
+        return wrapper
+    return decorate
+
+                
+
 
    
 

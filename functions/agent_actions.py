@@ -1,12 +1,12 @@
 
-from functions.decorators import exceptions_to_string, composer
+from functions.decorators import exception_to_string, composer
 import os
 from config import *
 import subprocess
 from google.genai import types
 
 # Get file content 
-@exceptions_to_string()
+@exception_to_string()
 def get_file_content(working_directory, file_path):
     abs_working = os.path.abspath(working_directory)
     path = os.path.abspath(os.path.join(abs_working, file_path))
@@ -32,7 +32,7 @@ schema_get_file_content = types.FunctionDeclaration(
 )
 
 # Get file info
-@exceptions_to_string()
+@exception_to_string()
 def get_files_info(working_directory, directory="."):
     abs_working = os.path.abspath(working_directory)
     path = os.path.abspath(os.path.join(abs_working, directory))
@@ -65,7 +65,7 @@ schema_get_files_info = types.FunctionDeclaration(
 )
 
 # Run python file
-@exceptions_to_string(formatter=lambda e: f"Error: executing Python file: {e}")
+@exception_to_string(formatter=lambda e: f"Error: executing Python file: {e}")
 def run_python_file(working_directory, file_path, args=[]):
     abs_working = os.path.abspath(working_directory)
     path = os.path.abspath(os.path.join(abs_working, file_path))
@@ -116,7 +116,7 @@ schema_run_python_file = types.FunctionDeclaration(
 )
 
 # Write file
-@exceptions_to_string()
+@exception_to_string()
 def write_file(working_directory, file_path, content):
     abs_working = os.path.abspath(working_directory)
     path = os.path.abspath(os.path.join(abs_working, file_path))
