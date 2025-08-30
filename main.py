@@ -46,7 +46,7 @@ def generate(client, messages, is_verbose):
     content = client.models.generate_content(
         model="gemini-2.0-flash-001",
         contents=messages,
-        config=types.GenerateContentConfig(tools=[agent_actions.available_functions],system_instruction=config.SYSTEM_PROMPT)
+        config=types.GenerateContentConfig(tools=[agent_actions.available_functions],system_instruction=config.SYSTEM_PROMPT(config.WORKING_DIRECTORY))
         )
     messages.extend(map(lambda c: c.content,content.candidates))
     maybe_out = content.text
